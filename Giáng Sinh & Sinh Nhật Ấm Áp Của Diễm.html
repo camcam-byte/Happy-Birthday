@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giáng Sinh & Sinh Nhật Ấm Áp Của Diễm</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-night: #121526;
+      --warm-glow: #ffcf70;
+      --berry: #e15b64;
+      --pine: #2f6f5e;
+    }
+    body {
+      font-family: 'Nunito', 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #1f2642 0%, #101322 65%, #090b14 100%);
+      color: #fff8ee;
+      overflow-x: hidden;
+    }
+    /* Hiệu ứng chuyển cảnh mượt */
+    .scene-fade {
+      animation: sceneFadeIn 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes sceneFadeIn {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    /* Nhân vật thở & nhún nhẹ */
+    @keyframes breathe {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-3px) scaleY(1.012); }
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes candleFlicker {
+      0%, 100% { transform: scale(1) rotate(-1deg); opacity: 0.96; }
+      50% { transform: scale(1.12, 0.92) rotate(2deg); opacity: 1; }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    @keyframes waveHand {
+      0%, 100% { transform: rotate(0deg); }
+      30% { transform: rotate(-24deg); }
+      60% { transform: rotate(12deg); }
+    }
+    .anim-breathe { animation: breathe 3.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+    .anim-float { animation: floatSoft 3.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-candle { animation: candleFlicker 0.45s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }
+    .anim-twinkle { animation: twinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .anim-wave { animation: waveHand 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 85% 85%; }
+
+    /* Đèn fairy lights */
+    .fairy-bulb {
+      animation: bulbPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes bulbPulse {
+      0%, 100% { filter: drop-shadow(0 0 4px currentColor); opacity: 0.65; }
+      50% { filter: drop-shadow(0 0 12px currentColor); opacity: 1; }
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      pointer-events: none;
+    }
+
+    /* Custom scrollbar cho danh sách cảnh */
+    .thin-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-3 sm:p-5 md:p-6">
+  <!-- Canvas pháo giấy -->
+  <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full z-50"></canvas>
+
+  <!-- Header -->
+  <header class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-3 mb-3">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-300 via-rose-400 to-emerald-500 flex items-center justify-center shadow-lg shadow-amber-500/20 text-xl">
+        🎂
+      </div>
+      <div>
+        <h1 class="text-lg sm:text-xl md:text-2xl font-extrabold tracking-tight text-amber-100">
+          Giáng Sinh & Sinh Nhật Ấm Áp Của Diễm
+        </h1>
+        <p class="text-xs sm:text-sm text-amber-200/75">
+          Câu chuyện hoạt hình 17 cảnh • Đêm đông lung linh & tình bạn diệu kỳ
+        </p>
+      </div>
+    </div>
+
+    <!-- Nhạc & Điều khiển nhanh -->
+    <div class="flex items-center gap-2">
+      <button id="btn-music" type="button"
+        class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition text-xs sm:text-sm font-semibold flex items-center gap-2 border border-white/15">
+        <span id="music-icon">🎵</span>
+        <span id="music-label">Bật nhạc chuông</span>
+      </button>
+      <button id="btn-autoplay" type="button"
+        class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 transition text-xs sm:text-sm font-semibold flex items-center gap-2 border border-emerald-300/30 text-emerald-100">
+        <span id="autoplay-icon">▶️</span>
+        <span id="autoplay-label">Tự động: Tắt</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Khung sân khấu chính -->
+  <main class="w-full max-w-5xl flex-1 flex flex-col gap-3">
+    <section class="relative w-full rounded-3xl overflow-hidden border border-amber-200/20 shadow-2xl shadow-black/60 bg-[#181c32]">
+      <!-- Thanh thông tin cảnh phía trên -->
+      <div class="absolute top-0 inset-x-0 z-20 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-5 py-2.5 bg-gradient-to-b from-black/65 via-black/30 to-transparent">
+        <div class="flex items-center gap-2">
+          <span id="scene-badge" class="px-2.5 py-1 rounded-full bg-amber-400/25 border border-amber-300/40 text-amber-100 text-xs font-bold">
+            Cảnh 1 / 17
+          </span>
+          <span id="scene-title" class="text-xs sm:text-sm md:text-base font-bold text-white drop-shadow">
+            Đêm Giáng sinh tuyết rơi
+          </span>
+        </div>
+        <div id="scene-tag" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-amber-100/90 text-xs">
+          ❄️ Không khí ấm áp
+        </div>
+      </div>
+
+      <!-- Khung SVG hoạt hình 2D -->
+      <div id="stage-wrapper" class="relative w-full aspect-[16/10] sm:aspect-[16/9] select-none scene-fade">
+        <svg id="scene-svg" viewBox="0 0 1200 675" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Gradient bầu trời đêm -->
+            <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0d1326"/>
+              <stop offset="60%" stop-color="#1b2747"/>
+              <stop offset="100%" stop-color="#2c3e66"/>
+            </linearGradient>
+            <!-- Ánh đèn ấm trong phòng -->
+            <radialGradient id="roomGlow" cx="50%" cy="45%" r="62%">
+              <stop offset="0%" stop-color="#ffe7b3" stop-opacity="0.98"/>
+              <stop offset="52%" stop-color="#f7be74" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#7c4734" stop-opacity="0.96"/>
+            </radialGradient>
+            <!-- Ánh sáng nến -->
+            <radialGradient id="candleAura" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff3b0" stop-opacity="0.9"/>
+              <stop offset="45%" stop-color="#ffaa3b" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#ffaa3b" stop-opacity="0"/>
+            </radialGradient>
+            <!-- Sàn gỗ -->
+            <linearGradient id="woodFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7d4932"/>
+              <stop offset="100%" stop-color="#4e2b1d"/>
+            </linearGradient>
+            <!-- Lò sưởi -->
+            <radialGradient id="fireGlow" cx="50%" cy="70%" r="60%">
+              <stop offset="0%" stop-color="#fff2a6"/>
+              <stop offset="45%" stop-color="#ff8c2b"/>
+              <stop offset="100%" stop-color="#b8291e" stop-opacity="0"/>
+            </radialGradient>
+            <!-- Kính cửa sổ -->
+            <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+              <stop offset="50%" stop-color="#ffffff" stop-opacity="0.03"/>
+              <stop offset="100%" stop-color="#cfe8ff" stop-opacity="0.16"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Nền phòng ấm áp -->
+          <rect x="0" y="0" width="1200" height="675" fill="url(#roomGlow)"/>
+          <!-- Tường gỗ trang trí -->
+          <g opacity="0.16" stroke="#5a2f1d" stroke-width="2">
+            <line x1="150" y1="0" x2="150" y2="540"/>
+            <line x1="300" y1="0" x2="300" y2="540"/>
+            <line x1="900" y1="0" x2="900" y2="540"/>
+            <line x1="1050" y1="0" x2="1050" y2="540"/>
+          </g>
+
+          <!-- Cửa sổ lớn nhìn ra tuyết rơi -->
+          <g id="window-group">
+            <rect x="70" y="85" width="330" height="295" rx="22" fill="url(#nightSky)" stroke="#6b3e26" stroke-width="14"/>
+            <!-- Trăng & sao ngoài cửa sổ -->
+            <circle cx="330" cy="145" r="26" fill="#fff3c4" opacity="0.92"/>
+            <circle cx="135" cy="140" r="3" fill="#fff" class="anim-twinkle"/>
+            <circle cx="215" cy="122" r="2.5" fill="#fff" class="anim-twinkle" style="animation-delay:0.6s"/>
+            <circle cx="265" cy="180" r="3.5" fill="#fff" class="anim-twinkle" style="animation-delay:1.1s"/>
+            <!-- Cây thông tuyết ngoài trời -->
+            <polygon points="140,365 185,260 230,365" fill="#1e4d3b"/>
+            <polygon points="260,365 315,245 370,365" fill="#163b2d"/>
+            <rect x="0" y="352" width="420" height="36" fill="#dceeff" opacity="0.88"/>
+            <!-- Tuyết rơi ngoài cửa sổ (JS điền thêm) -->
+            <g id="window-snow"></g>
+            <!-- Khung cửa sổ -->
+            <line x1="235" y1="85" x2="235" y2="380" stroke="#6b3e26" stroke-width="10"/>
+            <line x1="70" y1="232" x2="400" y2="232" stroke="#6b3e26" stroke-width="10"/>
+            <rect x="70" y="85" width="330" height="295" rx="22" fill="url(#glassShine)"/>
+          </g>
+
+          <!-- Cây thông Giáng sinh trong nhà -->
+          <g id="indoor-tree" transform="translate(970, 175)">
+            <rect x="-24" y="290" width="48" height="58" rx="6" fill="#5c331e"/>
+            <polygon points="0,0 -115,135 115,135" fill="#23644d"/>
+            <polygon points="0,78 -140,225 140,225" fill="#2b785c"/>
+            <polygon points="0,162 -165,310 165,310" fill="#328a6a"/>
+            <!-- Ngôi sao đỉnh cây -->
+            <polygon points="0,-32 10,-6 36,-6 15,10 23,36 0,20 -23,36 -15,10 -36,-6 -10,-6" fill="#ffd859" class="anim-float"/>
+            <!-- Quả châu -->
+            <circle cx="-48" cy="112" r="11" fill="#e15b64"/>
+            <circle cx="52" cy="122" r="11" fill="#ffcf70"/>
+            <circle cx="-75" cy="215" r="12" fill="#68b0ab"/>
+            <circle cx="65" cy="202" r="12" fill="#e15b64"/>
+            <circle cx="-18" cy="272" r="13" fill="#ffcf70"/>
+            <circle cx="88" cy="285" r="12" fill="#f4978e"/>
+          </g>
+
+          <!-- Lò sưởi ấm áp -->
+          <g id="fireplace" transform="translate(520, 265)">
+            <rect x="-95" y="45" width="190" height="195" rx="18" fill="#8b4d35" stroke="#5b2f1f" stroke-width="6"/>
+            <rect x="-112" y="30" width="224" height="24" rx="8" fill="#6c3925"/>
+            <rect x="-62" y="105" width="124" height="135" rx="16" fill="#23120e"/>
+            <ellipse cx="0" cy="205" rx="68" ry="48" fill="url(#fireGlow)" class="anim-candle"/>
+            <path d="M-28,232 Q-18,162 0,145 Q18,162 28,232 Z" fill="#ff9f2e" class="anim-candle"/>
+            <path d="M-13,232 Q-6,188 0,174 Q6,188 13,232 Z" fill="#fff3a1"/>
+            <!-- Vớ Giáng sinh -->
+            <g transform="translate(-52, 54)">
+              <rect x="-8" y="0" width="16" height="32" rx="5" fill="#d94857"/>
+              <rect x="-10" y="-4" width="20" height="10" rx="4" fill="#fff8ee"/>
+              <circle cx="10" cy="29" r="10" fill="#d94857"/>
+            </g>
+            <g transform="translate(45, 54)">
+              <rect x="-8" y="0" width="16" height="32" rx="5" fill="#2f785c"/>
+              <rect x="-10" y="-4" width="20" height="10" rx="4" fill="#fff8ee"/>
+              <circle cx="10" cy="29" r="10" fill="#2f785c"/>
+            </g>
+          </g>
+
+          <!-- Dây đèn fairy lights -->
+          <g id="fairy-lights"></g>
+
+          <!-- Cửa chính bên phải (mở ra khi có khách) -->
+          <g id="door-group" transform="translate(1070, 210)">
+            <rect x="0" y="0" width="115" height="335" rx="10" fill="#4a291a" stroke="#2d170e" stroke-width="6"/>
+            <rect id="door-panel" x="8" y="8" width="100" height="319" rx="8" fill="#7c472c" stroke="#d8a25e" stroke-width="3"/>
+            <circle cx="22" cy="175" r="7" fill="#ffd859"/>
+            <!-- Vòng hoa Giáng sinh trên cửa -->
+            <circle cx="58" cy="95" r="24" fill="none" stroke="#2e7d5b" stroke-width="10"/>
+            <circle cx="58" cy="72" r="5" fill="#e63946"/>
+            <circle cx="75" cy="105" r="5" fill="#e63946"/>
+          </g>
+
+          <!-- Sàn gỗ & thảm -->
+          <rect x="0" y="520" width="1200" height="155" fill="url(#woodFloor)"/>
+          <ellipse cx="600" cy="595" rx="490" ry="44" fill="#b84a52" opacity="0.88" stroke="#f7d59c" stroke-width="5"/>
+
+          <!-- Bàn trà nhỏ -->
+          <g id="coffee-table" transform="translate(600, 540)" opacity="0">
+            <ellipse cx="0" cy="28" rx="135" ry="26" fill="#5c311e"/>
+            <rect x="-135" y="4" width="270" height="24" rx="12" fill="#9c5b37"/>
+          </g>
+
+          <!-- Lớp nhân vật động -->
+          <g id="characters-layer"></g>
+
+          <!-- Lớp bánh kem & hiệu ứng đặc biệt -->
+          <g id="props-layer"></g>
+
+          <!-- Lớp tuyết rơi phủ nhẹ toàn cảnh (cho cảnh ngoài hiên) -->
+          <g id="overlay-snow" opacity="0"></g>
+
+          <!-- Lớp hiệu ứng nháy sáng bất ngờ -->
+          <rect id="flash-overlay" x="0" y="0" width="1200" height="675" fill="#fff6d6" opacity="0" pointer-events="none"/>
+        </svg>
+
+        <!-- Thiệp chúc mừng ở cảnh 17 -->
+        <div id="finale-card" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4 bg-black/55 backdrop-blur-sm">
+          <div class="w-full max-w-xl rounded-3xl bg-gradient-to-br from-[#2b1f2d] via-[#3a242b] to-[#1e3531] border border-amber-200/40 p-5 sm:p-7 text-center shadow-2xl">
+            <div class="text-3xl sm:text-4xl mb-2">🎄🎂✨</div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-amber-200 mb-2">
+              Chúc Mừng Giáng Sinh & Sinh Nhật Diễm!
+            </h2>
+            <p class="text-sm sm:text-base text-amber-50/90 leading-relaxed mb-4">
+              Mong tuổi mới của Diễm luôn rạng rỡ như ánh đèn đêm Giáng sinh, bình yên như tuyết rơi ngoài hiên nhà, và lúc nào cũng có Ngọc Bích, Thanh Trúc, Bảo Anh, Băng cùng Trúc ở bên thương yêu.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-5 text-xs sm:text-sm">
+              <span class="px-3 py-1 rounded-full bg-rose-500/25 border border-rose-300/30">💖 Ngọc Bích</span>
+              <span class="px-3 py-1 rounded-full bg-amber-500/25 border border-amber-300/30">🌸 Thanh Trúc</span>
+              <span class="px-3 py-1 rounded-full bg-emerald-500/25 border border-emerald-300/30">🎀 Bảo Anh</span>
+              <span class="px-3 py-1 rounded-full bg-sky-500/25 border border-sky-300/30">❄️ Băng</span>
+              <span class="px-3 py-1 rounded-full bg-purple-500/25 border border-purple-300/30">👓 Trúc (ngoài hiên)</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button id="btn-finale-confetti" type="button"
+                class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-sm transition active:scale-95">
+                🎉 Bắn pháo giấy
+              </button>
+              <button id="btn-copy-wish" type="button"
+                class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm transition border border-white/20 active:scale-95">
+                📋 Sao chép lời chúc
+              </button>
+              <button id="btn-replay" type="button"
+                class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition active:scale-95">
+                🔁 Phát lại từ đầu
+              </button>
+            </div>
+            <p id="copy-feedback" class="text-xs text-emerald-300 mt-3 h-4"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thanh phụ đề / lời thoại -->
+      <div class="bg-[#111526]/95 border-t border-white/10 px-4 sm:px-6 py-3.5 sm:py-4">
+        <div class="flex items-start gap-3">
+          <span id="speaker-pill" class="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/25 border border-rose-300/35 text-rose-100 text-xs sm:text-sm font-bold">
+            Người kể chuyện
+          </span>
+          <p id="dialogue-text" class="text-sm sm:text-base md:text-lg text-amber-50 leading-snug font-medium">
+            Đang tải câu chuyện...
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Thanh điều khiển cảnh -->
+    <section class="w-full flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <button id="btn-prev" type="button"
+          class="px-4 sm:px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-35 transition font-bold text-sm flex items-center gap-1.5 border border-white/15 active:scale-95">
+          ← Cảnh trước
+        </button>
+
+        <!-- Thanh tiến trình -->
+        <div class="flex-1 mx-1 sm:mx-3">
+          <div class="w-full h-2.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-amber-300 via-rose-400 to-emerald-400 transition-all duration-500 rounded-full" style="width: 6%"></div>
+          </div>
+        </div>
+
+        <button id="btn-next" type="button"
+          class="px-4 sm:px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 transition font-extrabold text-sm flex items-center gap-1.5 shadow-lg shadow-amber-400/20 active:scale-95">
+          Cảnh tiếp →
+        </button>
+      </div>
+
+      <!-- Nhảy cảnh nhanh (17 cảnh) -->
+      <div id="scene-pills" class="flex items-center gap-1.5 overflow-x-auto thin-scroll pb-1"></div>
+    </section>
+  </main>
+
+  <script>
+    // ==================== DỮ LIỆU 17 CẢNH ====================
+    const SCENES = [
+      {
+        id: 1,
+        title: "Đêm Giáng sinh tuyết rơi",
+        tag: "❄️ Ngoài hiên & cửa sổ",
+        speaker: "Người kể chuyện",
+        text: "Đêm Giáng sinh phủ trắng mái hiên gỗ. Bên trong căn nhà nhỏ, ánh đèn vàng ấm áp khẽ lay động theo từng bông tuyết rơi.",
+        showTable: false,
+        doorOpen: false,
+        flash: 0,
+        overlaySnow: 0.15,
+        cake: null,
+        chars: []
+      },
+      {
+        id: 2,
+        title: "Diễm ngắm tuyết bên cửa sổ",
+        tag: "🌙 Lặng lẽ & ấm áp",
+        speaker: "Người kể chuyện",
+        text: "Diễm ngồi cạnh cửa sổ ngắm tuyết, hơi buồn vì tưởng sinh nhật năm nay chỉ có một mình giữa đêm đông.",
+        showTable: false,
+        doorOpen: false,
+        flash: 0,
+        overlaySnow: 0.15,
+        cake: null,
+        chars: [
+          { type: "diem", x: 340, y: 525, mood: "sad", scale: 0.96 }
+        ]
+      },
+      {
+        id: 3,
+        title: "Tiếng gõ cửa nhẹ nhàng",
+        tag: "🔔 Bất ngờ đầu tiên",
+        speaker: "Âm thanh",
+        text: "Cốc... cốc... Tiếng gõ cửa nhẹ nhàng vang lên giữa đêm đông, phá tan khoảng lặng của Diễm.",
+        showTable: false,
+        doorOpen: false,
+        flash: 0,
+        overlaySnow: 0.15,
+        cake: null,
+        chars: [
+          { type: "diem", x: 430, y: 525, mood: "curious", scale: 0.96 }
+        ]
+      },
+      {
+        id: 4,
+        title: "Trúc đeo kính mở cửa bước vào",
+        tag: "👓 Trúc & Diễm",
+        speaker: "Trúc",
+        text: "Trúc đeo kính mở cửa bước vào, mang theo hơi ấm và nụ cười dịu dàng: 'Đừng ngồi buồn nữa nè Diễm ơi!'",
+        showTable: false,
+        doorOpen: true,
+        flash: 0,
+        overlaySnow: 0.1,
+        cake: null,
+        chars: [
+          { type: "diem", x: 450, y: 525, mood: "surprised", scale: 0.96 },
+          { type: "truc", x: 920, y: 525, mood: "smile", scale: 1.02, flip: true }
+        ]
+      },
+      {
+        id: 5,
+        title: "Bánh kem Giáng sinh & sinh nhật",
+        tag: "🕯️ Ánh nến lung linh",
+        speaker: "Người kể chuyện",
+        text: "Trúc bưng chiếc bánh kem Giáng sinh & sinh nhật có ánh nến lung linh, soi sáng cả góc phòng ấm áp.",
+        showTable: true,
+        doorOpen: false,
+        flash: 0,
+        overlaySnow: 0.08,
+        cake: { x: 710, y: 472, lit: true },
+        chars: [
+          { type: "diem", x: 440, y: 525, mood: "curious", scale: 0.96 },
+          { type: "truc", x: 790, y: 525, mood: "gentle", scale: 1.02, flip: true, holdingCake: true }
+        ]
+      },
+      {
+        id: 6,
+        title: "Diễm bất ngờ và xúc động",
+        tag: "🥹 Khoảnh khắc chạm tim",
+        speaker: "Diễm",
+        text: "Diễm bất ngờ và xúc động khi thấy bánh kem: 'Trúc nhớ sinh nhật mình thật sao... cảm ơn Trúc nhiều lắm!'",
+        showTable: true,
+        doorOpen: false,
+        flash: 0,
+        overlaySnow: 0.08,
+        cake: { x: 600, y: 514, lit: true },
+        chars: [
+          { type: "diem", x: 445, y: 525, mood: "touched", scale: 0.96 },
+          { type: "truc", x: 775, y: 525, mood: "smile", scale: 1.02, flip: true }
+        ]
+      },
+      {
+        id: 7,
+        title: "Lời chúc đầu tiên của Trúc",
+        tag: "🎄 Lời chúc ấm áp",
+        speaker: "Trúc",
+        text: "Trúc gửi lời chúc đầu tiên: 'Chúc Diễm Giáng sinh an lành và tuổi mới thật nhiều niềm vui, luôn được yêu thương nhé.'",
+        showTable: true,
+        doorOpen: false,
+        flash: 0,
+        overlaySnow: 0.08,
+        cake: { x: 600, y: 514, lit: true },
+        chars: [
+          { type: "diem", x: 455, y: 525, mood: "smile", scale: 0.96 },
+          { type: "truc", x: 760, y: 525, mood: "gentle", scale: 1.02, flip: true }
+        ]
+      },
+      {
+        id: 8,
+        title: "Diễm nhắm mắt ước nguyện",
+        tag: "✨ Điều ước đêm đông",
+        speaker: "Người kể chuyện",
+        text: "Diễm chắp tay, nhắm mắt ước nguyện trước ánh nến lung linh — mong những người thương luôn ở gần mình.",
+        showTable: true,
+        doorOpen: false,
+        flash: 0.12,
+        overlaySnow: 0.08,
+        cake: { x: 600, y: 514, lit: true },
+        chars: [
+          { type: "diem", x: 470, y: 525, mood: "wish", scale: 0.96 },
+          { type: "truc", x: 750, y: 525, mood: "gentle", scale: 1.02, flip: true }
+        ]
+      },
+      {
+        id: 9,
+        title: "Bất ngờ 1: Đèn nháy sáng bừng",
+        tag: "⚡ Bất ngờ!",
+        speaker: "Người kể chuyện",
+        text: "Bất ngờ 1: Dây đèn nháy sáng bừng, tiếng cười rộn ràng vang lên từ hành lang khiến căn phòng rực rỡ.",
+        showTable: true,
+        doorOpen: true,
+        flash: 0.55,
+        overlaySnow: 0.08,
+        cake: { x: 600, y: 514, lit: true },
+        chars: [
+          { type: "diem", x: 460, y: 525, mood: "surprised", scale: 0.96 },
+          { type: "truc", x: 730, y: 525, mood: "surprised", scale: 1.02, flip: true }
+        ]
+      },
+      {
+        id: 10,
+        title: "Ngọc Bích và Thanh Trúc xuất hiện",
+        tag: "🎁 Quà & bóng bay",
+        speaker: "Ngọc Bích & Thanh Trúc",
+        text: "Cửa chính mở rộng — Ngọc Bích và Thanh Trúc bước vào với hộp quà xinh xắn và chùm bóng bay rực rỡ!",
+        showTable: true,
+        doorOpen: true,
+        flash: 0.15,
+        overlaySnow: 0.08,
+        cake: { x: 600, y: 514, lit: true },
+        chars: [
+          { type: "diem", x: 350, y: 525, mood: "surprised", scale: 0.96 },
+          { type: "truc", x: 495, y: 525, mood: "smile", scale: 1.0 },
+          { type: "bich", x: 845, y: 525, mood: "happy", scale: 0.98, flip: true, prop: "gift" },
+          { type: "ttruc", x: 985, y: 525, mood: "happy", scale: 0.98, flip: true, prop: "balloon" }
+        ]
+      },
+      {
+        id: 11,
+        title: "Bất ngờ 2: Bảo Anh và Băng",
+        tag: "🎊 Pháo giấy & vòng hoa",
+        speaker: "Bảo Anh & Băng",
+        text: "Bất ngờ 2: Bảo Anh và Băng xuất hiện phía sau với pháo giấy lấp lánh và vòng hoa Giáng sinh xanh biếc.",
+        showTable: true,
+        doorOpen: true,
+        flash: 0.25,
+        overlaySnow: 0.08,
+        cake: { x: 600, y: 514, lit: true },
+        chars: [
+          { type: "diem", x: 270, y: 525, mood: "happy", scale: 0.96 },
+          { type: "truc", x: 405, y: 525, mood: "smile", scale: 0.98 },
+          { type: "bich", x: 760, y: 525, mood: "happy", scale: 0.96, flip: true, prop: "gift" },
+          { type: "ttruc", x: 880, y: 525, mood: "happy", scale: 0.96, flip: true, prop: "balloon" },
+          { type: "baoanh", x: 995, y: 525, mood: "happy", scale: 0.96, flip: true, prop: "wreath" },
+          { type: "bang", x: 1100, y: 525, mood: "happy", scale: 0.95, flip: true, prop: "popper" }
+        ]
+      },
+      {
+        id: 12,
+        title: "Đồng thanh chúc mừng sinh nhật",
+        tag: "🥳 Rộn ràng tiếng cười",
+        speaker: "Ngọc Bích, Thanh Trúc, Bảo Anh, Băng",
+        text: "Cả 4 người bạn thân đồng thanh: 'Chúc mừng sinh nhật Diễm! Giáng sinh vui vẻ nha cô bạn nhỏ!'",
+        showTable: true,
+        doorOpen: true,
+        flash: 0.2,
+        overlaySnow: 0.05,
+        cake: { x: 600, y: 514, lit: true },
+        chars: [
+          { type: "diem", x: 310, y: 525, mood: "happy", scale: 0.96 },
+          { type: "truc", x: 430, y: 525, mood: "smile", scale: 0.98 },
+          { type: "bich", x: 755, y: 525, mood: "happy", scale: 0.96, flip: true },
+          { type: "ttruc", x: 865, y: 525, mood: "happy", scale: 0.96, flip: true },
+          { type: "baoanh", x: 975, y: 525, mood: "happy", scale: 0.96, flip: true },
+          { type: "bang", x: 1080, y: 525, mood: "happy", scale: 0.96, flip: true }
+        ]
+      },
+      {
+        id: 13,
+        title: "Diễm vỡ òa hạnh phúc",
+        tag: "💞 Cái ôm ấm áp",
+        speaker: "Diễm",
+        text: "Diễm vỡ òa hạnh phúc, ôm chầm lấy nhóm bạn thân: 'Hóa ra mọi người đã lên kế hoạch từ lâu rồi!'",
+        showTable: true,
+        doorOpen: false,
+        flash: 0,
+        overlaySnow: 0.05,
+        cake: { x: 600, y: 514, lit: true },
+        chars: [
+          { type: "diem", x: 520, y: 525, mood: "happy", scale: 0.97 },
+          { type: "bich", x: 635, y: 525, mood: "happy", scale: 0.97, flip: true },
+          { type: "ttruc", x: 755, y: 525, mood: "happy", scale: 0.97, flip: true },
+          { type: "baoanh", x: 875, y: 525, mood: "happy", scale: 0.97, flip: true },
+          { type: "bang", x: 995, y: 525, mood: "happy", scale: 0.97, flip: true },
+          { type: "truc", x: 255, y: 525, mood: "gentle", scale: 0.98 }
+        ]
+      },
+      {
+        id: 14,
+        title: "Trúc lặng lẽ lùi về phía cửa",
+        tag: "👓 Nhường chỗ dịu dàng",
+        speaker: "Người kể chuyện",
+        text: "Trúc đeo kính mỉm cười nhìn khung cảnh sum vầy, lặng lẽ lùi về phía cửa để hội bạn thân có trọn khoảnh khắc.",
+        showTable: true,
+        doorOpen: true,
+        flash: 0,
+        overlaySnow: 0.08,
+        cake: { x: 600, y: 514, lit: true },
+        chars: [
+          { type: "diem", x: 350, y: 525, mood: "happy", scale: 0.96 },
+          { type: "bich", x: 470, y: 525, mood: "happy", scale: 0.96 },
+          { type: "ttruc", x: 740, y: 525, mood: "happy", scale: 0.96, flip: true },
+          { type: "baoanh", x: 855, y: 525, mood: "happy", scale: 0.96, flip: true },
+          { type: "bang", x: 965, y: 525, mood: "happy", scale: 0.96, flip: true },
+          { type: "truc", x: 1095, y: 525, mood: "gentle", scale: 0.98, flip: true }
+        ]
+      },
+      {
+        id: 15,
+        title: "Trúc vẫy tay chào ngoài hiên",
+        tag: "❄️ Khung cửa kính ấm áp",
+        speaker: "Trúc",
+        text: "Trúc bước ra ngoài hiên tuyết rơi, nhường không gian cho 4 người bạn thân và vẫy tay chào ấm áp qua khung cửa kính.",
+        showTable: true,
+        doorOpen: false,
+        flash: 0,
+        overlaySnow: 0.35,
+        cake: { x: 600, y: 514, lit: true },
+        chars: [
+          { type: "truc", x: 235, y: 368, mood: "wave", scale: 0.62, behindGlass: true },
+          { type: "diem", x: 495, y: 525, mood: "happy", scale: 0.96 },
+          { type: "bich", x: 655, y: 525, mood: "happy", scale: 0.96, flip: true },
+          { type: "ttruc", x: 785, y: 525, mood: "happy", scale: 0.96, flip: true },
+          { type: "baoanh", x: 915, y: 525, mood: "happy", scale: 0.96, flip: true },
+          { type: "bang", x: 1040, y: 525, mood: "happy", scale: 0.96, flip: true }
+        ]
+      },
+      {
+        id: 16,
+        title: "Quây quần bên bánh kem & ánh đèn",
+        tag: "🕯️ Sum vầy trọn vẹn",
+        speaker: "Người kể chuyện",
+        text: "Bên trong ngôi nhà ấm áp, Diễm cùng Ngọc Bích, Thanh Trúc, Bảo Anh và Băng quây quần bên bánh kem và ánh đèn.",
+        showTable: true,
+        doorOpen: false,
+        flash: 0.1,
+        overlaySnow: 0.12,
+        cake: { x: 600, y: 514, lit: true },
+        chars: [
+          { type: "diem", x: 475, y: 525, mood: "happy", scale: 0.98 },
+          { type: "bich", x: 345, y: 525, mood: "happy", scale: 0.98 },
+          { type: "ttruc", x: 735, y: 525, mood: "happy", scale: 0.98, flip: true },
+          { type: "baoanh", x: 865, y: 525, mood: "happy", scale: 0.98, flip: true },
+          { type: "bang", x: 995, y: 525, mood: "happy", scale: 0.98, flip: true }
+        ]
+      },
+      {
+        id: 17,
+        title: "Màn kết lung linh: Thiệp chúc mừng",
+        tag: "🎉 Chúc mừng Diễm",
+        speaker: "Tất cả mọi người",
+        text: "Giáng sinh an lành & Sinh nhật rực rỡ nhé Diễm! Pháo giấy nở hoa khắp căn phòng ấm áp.",
+        showTable: true,
+        doorOpen: false,
+        flash: 0.25,
+        overlaySnow: 0.2,
+        cake: { x: 600, y: 514, lit: true },
+        finale: true,
+        chars: [
+          { type: "diem", x: 475, y: 525, mood: "happy", scale: 0.98 },
+          { type: "bich", x: 345, y: 525, mood: "happy", scale: 0.98 },
+          { type: "ttruc", x: 735, y: 525, mood: "happy", scale: 0.98, flip: true },
+          { type: "baoanh", x: 865, y: 525, mood: "happy", scale: 0.98, flip: true },
+          { type: "bang", x: 995, y: 525, mood: "happy", scale: 0.98, flip: true }
+        ]
+      }
+    ];
+
+    const CHAR_STYLES = {
+      diem:   { hair: "#3d2638", dress: "#e86a7c", accent: "#ffe3e8", hat: "#d93848", glasses: false },
+      truc:   { hair: "#2b2a3b", dress: "#5b7cfa", accent: "#dbe4ff", hat: "#2f6f5e", glasses: true  },
+      bich:   { hair: "#5c342e", dress: "#f08c5a", accent: "#fff0e5", hat: "#c93b4b", glasses: false },
+      ttruc:  { hair: "#47335e", dress: "#b16ce0", accent: "#f3e5ff", hat: "#2f6f5e", glasses: false },
+      baoanh: { hair: "#8a4b2c", dress: "#36a38c", accent: "#dffaf3", hat: "#d93848", glasses: false },
+      bang:   { hair: "#243554", dress: "#4ea8de", accent: "#e3f4ff", hat: "#2f6f5e", glasses: false }
+    };
+
+    // ==================== TRẠNG THÁI ====================
+    let currentIndex = 0;
+    let autoPlayTimer = null;
+    let isAutoPlay = false;
+
+    // ==================== KHỞI TẠO ĐÈN FAIRY LIGHTS & TUYẾT ====================
+    function initDecorations() {
+      const lightsGroup = document.getElementById("fairy-lights");
+      const colors = ["#ffd166", "#ff6b6b", "#72efdd", "#ff9f1c", "#f8edeb"];
+      let pathD = "M 0 38 ";
+      for (let i = 0; i <= 24; i++) {
+        const x = i * 50;
+        const y = 38 + Math.sin(i * 0.9) * 14;
+        pathD += `L ${x} ${y} `;
+        if (i % 2 === 0) {
+          const c = colors[(i / 2) % colors.length];
+          const bulb = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          bulb.setAttribute("cx", x);
+          bulb.setAttribute("cy", y + 10);
+          bulb.setAttribute("r", 6.5);
+          bulb.setAttribute("fill", c);
+          bulb.setAttribute("color", c);
+          bulb.setAttribute("class", "fairy-bulb");
+          bulb.style.animationDelay = `${(i * 0.18) % 2.4}s`;
+          lightsGroup.appendChild(bulb);
+        }
+      }
+      const wire = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      wire.setAttribute("d", pathD);
+      wire.setAttribute("fill", "none");
+      wire.setAttribute("stroke", "#3b2c2a");
+      wire.setAttribute("stroke-width", "3");
+      lightsGroup.prepend(wire);
+
+      // Tuyết ngoài cửa sổ
+      const winSnow = document.getElementById("window-snow");
+      for (let i = 0; i < 24; i++) {
+        const cx = 88 + Math.random() * 295;
+        const cy = 102 + Math.random() * 245;
+        const r = 2 + Math.random() * 3.5;
+        const flake = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        flake.setAttribute("cx", cx);
+        flake.setAttribute("cy", cy);
+        flake.setAttribute("r", r);
+        flake.setAttribute("fill", "#ffffff");
+        flake.setAttribute("class", "anim-float");
+        flake.style.animationDuration = `${2.6 + Math.random() * 2.5}s`;
+        flake.style.animationDelay = `${Math.random() * 2}s`;
+        winSnow.appendChild(flake);
+      }
+
+      // Tuyết phủ nhẹ toàn cảnh
+      const overSnow = document.getElementById("overlay-snow");
+      for (let i = 0; i < 36; i++) {
+        const flake = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        flake.setAttribute("cx", Math.random() * 1200);
+        flake.setAttribute("cy", Math.random() * 640);
+        flake.setAttribute("r", 2.2 + Math.random() * 4);
+        flake.setAttribute("fill", "#ffffff");
+        flake.setAttribute("class", "anim-float");
+        flake.style.animationDuration = `${3 + Math.random() * 3}s`;
+        flake.style.animationDelay = `${Math.random() * 3}s`;
+        overSnow.appendChild(flake);
+      }
+
+      // Nút nhảy cảnh nhanh
+      const pills = document.getElementById("scene-pills");
+      SCENES.forEach((sc, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = `${sc.id}`;
+        btn.title = sc.title;
+        btn.className = "shrink-0 w-8 h-8 rounded-lg text-xs font-bold transition border border-white/15 bg-white/10 hover:bg-white/25";
+        btn.addEventListener("click", () => goToScene(idx));
+        pills.appendChild(btn);
+      });
+    }
+
+    // ==================== VẼ NHÂN VẬT SVG DỄ THƯƠNG ====================
+    function createCharacterSVG(cfg) {
+      const style = CHAR_STYLES[cfg.type] || CHAR_STYLES.diem;
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      const flipTransform = cfg.flip ? "scale(-1,1)" : "scale(1,1)";
+      g.setAttribute("transform", `translate(${cfg.x}, ${cfg.y}) scale(${cfg.scale || 1}) ${flipTransform}`);
+
+      const body = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      body.setAttribute("class", "anim-breathe");
+
+      // Bóng dưới chân
+      const shadow = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+      shadow.setAttribute("cx", 0);
+      shadow.setAttribute("cy", 0);
+      shadow.setAttribute("rx", 38);
+      shadow.setAttribute("ry", 9);
+      shadow.setAttribute("fill", "#000");
+      shadow.setAttribute("opacity", "0.24");
+      body.appendChild(shadow);
+
+      // Váy / áo khoác Giáng sinh
+      const dress = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      dress.setAttribute("d", "M -34,-12 L -22,-84 L 22,-84 L 36,-12 Z");
+      dress.setAttribute("fill", style.dress);
+      dress.setAttribute("stroke", "#3d2228");
+      dress.setAttribute("stroke-width", "3");
+      body.appendChild(dress);
+
+      // Viền trắng ấm
+      const trim = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      trim.setAttribute("x", -34);
+      trim.setAttribute("y", -22);
+      trim.setAttribute("width", 68);
+      trim.setAttribute("height", 11);
+      trim.setAttribute("rx", 5);
+      trim.setAttribute("fill", style.accent);
+      body.appendChild(trim);
+
+      // Tóc sau
+      const backHair = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+      backHair.setAttribute("cx", 0);
+      backHair.setAttribute("cy", -104);
+      backHair.setAttribute("rx", 43);
+      backHair.setAttribute("ry", 46);
+      backHair.setAttribute("fill", style.hair);
+      body.appendChild(backHair);
+
+      // Đầu
+      const head = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      head.setAttribute("cx", 0);
+      head.setAttribute("cy", -116);
+      head.setAttribute("r", 37);
+      head.setAttribute("fill", "#ffe4d1");
+      head.setAttribute("stroke", "#4d2f2b");
+      head.setAttribute("stroke-width", "3");
+      body.appendChild(head);
+
+      // Mái tóc trước
+      const bangs = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      bangs.setAttribute("d", "M -37,-118 Q -22,-154 0,-152 Q 24,-154 37,-118 Q 18,-132 0,-124 Q -18,-132 -37,-118 Z");
+      bangs.setAttribute("fill", style.hair);
+      body.appendChild(bangs);
+
+      // Má hồng
+      const cheekL = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+      cheekL.setAttribute("cx", -20); cheekL.setAttribute("cy", -108); cheekL.setAttribute("rx", 7); cheekL.setAttribute("ry", 4.5); cheekL.setAttribute("fill", "#ff9aa2"); cheekL.setAttribute("opacity", "0.75");
+      const cheekR = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+      cheekR.setAttribute("cx", 20); cheekR.setAttribute("cy", -108); cheekR.setAttribute("rx", 7); cheekR.setAttribute("ry", 4.5); cheekR.setAttribute("fill", "#ff9aa2"); cheekR.setAttribute("opacity", "0.75");
+      body.appendChild(cheekL);
+      body.appendChild(cheekR);
+
+      // Mắt & biểu cảm
+      if (cfg.mood === "wish" || cfg.mood === "touched") {
+        const eyeL = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        eyeL.setAttribute("d", "M -21,-115 Q -14,-122 -7,-115");
+        eyeL.setAttribute("fill", "none"); eyeL.setAttribute("stroke", "#2e1f27"); eyeL.setAttribute("stroke-width", "3.2"); eyeL.setAttribute("stroke-linecap", "round");
+        const eyeR = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        eyeR.setAttribute("d", "M 7,-115 Q 14,-122 21,-115");
+        eyeR.setAttribute("fill", "none"); eyeR.setAttribute("stroke", "#2e1f27"); eyeR.setAttribute("stroke-width", "3.2"); eyeR.setAttribute("stroke-linecap", "round");
+        body.appendChild(eyeL); body.appendChild(eyeR);
+      } else {
+        const eyeL = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        eyeL.setAttribute("cx", -14); eyeL.setAttribute("cy", -115); eyeL.setAttribute("r", 4.8); eyeL.setAttribute("fill", "#2e1f27");
+        const eyeR = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        eyeR.setAttribute("cx", 14); eyeR.setAttribute("cy", -115); eyeR.setAttribute("r", 4.8); eyeR.setAttribute("fill", "#2e1f27");
+        body.appendChild(eyeL); body.appendChild(eyeR);
+      }
+
+      // Kính của Trúc
+      if (style.glasses) {
+        const gL = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        gL.setAttribute("x", -28); gL.setAttribute("y", -125); gL.setAttribute("width", 24); gL.setAttribute("height", 18); gL.setAttribute("rx", 6);
+        gL.setAttribute("fill", "#ffffff"); gL.setAttribute("fill-opacity", "0.22"); gL.setAttribute("stroke", "#f8f9fa"); gL.setAttribute("stroke-width", "3");
+        const gR = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        gR.setAttribute("x", 4); gR.setAttribute("y", -125); gR.setAttribute("width", 24); gR.setAttribute("height", 18); gR.setAttribute("rx", 6);
+        gR.setAttribute("fill", "#ffffff"); gR.setAttribute("fill-opacity", "0.22"); gR.setAttribute("stroke", "#f8f9fa"); gR.setAttribute("stroke-width", "3");
+        const bridge = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        bridge.setAttribute("x1", -4); bridge.setAttribute("y1", -116); bridge.setAttribute("x2", 4); bridge.setAttribute("y2", -116);
+        bridge.setAttribute("stroke", "#f8f9fa"); bridge.setAttribute("stroke-width", "3");
+        body.appendChild(gL); body.appendChild(gR); body.appendChild(bridge);
+      }
+
+      // Miệng
+      const mouth = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      if (cfg.mood === "sad") {
+        mouth.setAttribute("d", "M -9,-97 Q 0,-104 9,-97");
+      } else if (cfg.mood === "surprised") {
+        mouth.setAttribute("d", "M -5,-98 A 5,6 0 1,0 5,-98 A 5,6 0 1,0 -5,-98");
+      } else {
+        mouth.setAttribute("d", "M -10,-100 Q 0,-90 10,-100");
+      }
+      mouth.setAttribute("fill", cfg.mood === "surprised" ? "#d9536f" : "none");
+      mouth.setAttribute("stroke", "#6e353d");
+      mouth.setAttribute("stroke-width", "3");
+      mouth.setAttribute("stroke-linecap", "round");
+      body.appendChild(mouth);
+
+      // Mũ Noel nhỏ
+      const hat = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      hat.setAttribute("d", "M -28,-144 Q -6,-184 36,-156 L 22,-138 Z");
+      hat.setAttribute("fill", style.hat);
+      const pom = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      pom.setAttribute("cx", 37); pom.setAttribute("cy", -155); pom.setAttribute("r", 8); pom.setAttribute("fill", "#fff");
+      body.appendChild(hat); body.appendChild(pom);
+
+      // Tay vẫy chào nếu mood === "wave"
+      if (cfg.mood === "wave") {
+        const arm = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        arm.setAttribute("class", "anim-wave");
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        line.setAttribute("d", "M 24,-70 Q 52,-102 60,-124");
+        line.setAttribute("fill", "none"); line.setAttribute("stroke", "#ffe4d1"); line.setAttribute("stroke-width", "12"); line.setAttribute("stroke-linecap", "round");
+        arm.appendChild(line);
+        body.appendChild(arm);
+      }
+
+      // Đạo cụ nhỏ (quà, bóng bay, vòng hoa, pháo giấy)
+      if (cfg.prop === "gift") {
+        const gift = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        gift.setAttribute("x", -44); gift.setAttribute("y", -64); gift.setAttribute("width", 32); gift.setAttribute("height", 30); gift.setAttribute("rx", 5); gift.setAttribute("fill", "#ffd166"); gift.setAttribute("stroke", "#c93b4b"); gift.setAttribute("stroke-width", "3");
+        body.appendChild(gift);
+      } else if (cfg.prop === "balloon") {
+        const bal = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+        bal.setAttribute("cx", -36); bal.setAttribute("cy", -178); bal.setAttribute("rx", 20); bal.setAttribute("ry", 25); bal.setAttribute("fill", "#ff6b6b"); bal.setAttribute("class", "anim-float");
+        const str = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        str.setAttribute("x1", -36); str.setAttribute("y1", -153); str.setAttribute("x2", -28); str.setAttribute("y2", -65); str.setAttribute("stroke", "#fff"); str.setAttribute("stroke-width", "2");
+        body.appendChild(str); body.appendChild(bal);
+      } else if (cfg.prop === "wreath") {
+        const wr = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        wr.setAttribute("cx", -32); wr.setAttribute("cy", -56); wr.setAttribute("r", 17); wr.setAttribute("fill", "none"); wr.setAttribute("stroke", "#2f855a"); wr.setAttribute("stroke-width", "7");
+        body.appendChild(wr);
+      } else if (cfg.prop === "popper") {
+        const pop = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        pop.setAttribute("points", "-48,-46 -22,-60 -28,-32");
+        pop.setAttribute("fill", "#ffd859");
+        body.appendChild(pop);
+      }
+
+      // Bánh kem trên tay Trúc ở cảnh 5
+      if (cfg.holdingCake) {
+        const cakeMini = createCakeSVG(-42, -52, true, 0.55);
+        body.appendChild(cakeMini);
+      }
+
+      g.appendChild(body);
+      return g;
+    }
+
+    function createCakeSVG(x, y, lit = true, scale = 1) {
+      const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      g.setAttribute("transform", `translate(${x}, ${y}) scale(${scale})`);
+
+      const aura = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      aura.setAttribute("cx", 0); aura.setAttribute("cy", -42); aura.setAttribute("r", 78);
+      aura.setAttribute("fill", "url(#candleAura)");
+      g.appendChild(aura);
+
+      const plate = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+      plate.setAttribute("cx", 0); plate.setAttribute("cy", 12); plate.setAttribute("rx", 62); plate.setAttribute("ry", 14);
+      plate.setAttribute("fill", "#fff8ee");
+      g.appendChild(plate);
+
+      const body = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      body.setAttribute("x", -46); body.setAttribute("y", -28); body.setAttribute("width", 92); body.setAttribute("height", 38); body.setAttribute("rx", 12);
+      body.setAttribute("fill", "#f4978e");
+      g.appendChild(body);
+
+      const icing = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      icing.setAttribute("d", "M -46,-22 Q -30,-38 0,-36 Q 30,-38 46,-22 L 46,-12 Q 32,-4 22,-14 Q 10,-2 0,-14 Q -12,-2 -24,-14 Q -36,-4 -46,-12 Z");
+      icing.setAttribute("fill", "#fff8ee");
+      g.appendChild(icing);
+
+      const candle = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      candle.setAttribute("x", -5); candle.setAttribute("y", -58); candle.setAttribute("width", 10); candle.setAttribute("height", 26); candle.setAttribute("rx", 3);
+      candle.setAttribute("fill", "#72efdd");
+      g.appendChild(candle);
+
+      if (lit) {
+        const flame = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        flame.setAttribute("d", "M 0,-82 Q 11,-64 0,-56 Q -11,-64 0,-82 Z");
+        flame.setAttribute("fill", "#ffd166");
+        flame.setAttribute("class", "anim-candle");
+        g.appendChild(flame);
+      }
+      return g;
+    }
+
+    // ==================== HIỂN THỊ CẢNH ====================
+    function goToScene(index) {
+      currentIndex = Math.max(0, Math.min(SCENES.length - 1, index));
+      const sc = SCENES[currentIndex];
+
+      const wrapper = document.getElementById("stage-wrapper");
+      wrapper.classList.remove("scene-fade");
+      void wrapper.offsetWidth;
+      wrapper.classList.add("scene-fade");
+
+      document.getElementById("scene-badge").textContent = `Cảnh ${sc.id} / ${SCENES.length}`;
+      document.getElementById("scene-title").textContent = sc.title;
+      document.getElementById("scene-tag").textContent = sc.tag;
+      document.getElementById("speaker-pill").textContent = sc.speaker;
+      document.getElementById("dialogue-text").textContent = sc.text;
+      document.getElementById("progress-bar").style.width = `${((currentIndex + 1) / SCENES.length) * 100}%`;
+
+      document.getElementById("btn-prev").disabled = currentIndex === 0;
+      document.getElementById("btn-next").textContent = currentIndex === SCENES.length - 1 ? "Hoàn tất ✨" : "Cảnh tiếp →";
+
+      // Bàn trà & cửa
+      document.getElementById("coffee-table").setAttribute("opacity", sc.showTable ? "1" : "0");
+      const doorPanel = document.getElementById("door-panel");
+      doorPanel.setAttribute("fill", sc.doorOpen ? "#2a1710" : "#7c472c");
+      doorPanel.setAttribute("width", sc.doorOpen ? "26" : "100");
+
+      // Tuyết phủ & flash
+      document.getElementById("overlay-snow").setAttribute("opacity", sc.overlaySnow ?? "0");
+      const flash = document.getElementById("flash-overlay");
+      flash.setAttribute("opacity", sc.flash ?? "0");
+      setTimeout(() => flash.setAttribute("opacity", "0"), 450);
+
+      // Nhân vật
+      const charLayer = document.getElementById("characters-layer");
+      charLayer.innerHTML = "";
+      sc.chars.forEach(cfg => charLayer.appendChild(createCharacterSVG(cfg)));
+
+      // Bánh kem
+      const propsLayer = document.getElementById("props-layer");
+      propsLayer.innerHTML = "";
+      if (sc.cake) {
+        propsLayer.appendChild(createCakeSVG(sc.cake.x, sc.cake.y, sc.cake.lit, 0.95));
+      }
+
+      // Thiệp kết
+      const finaleCard = document.getElementById("finale-card");
+      if (sc.finale) {
+        finaleCard.classList.remove("hidden");
+        launchConfetti();
+      } else {
+        finaleCard.classList.add("hidden");
+      }
+
+      // Cập nhật pills
+      const pills = document.getElementById("scene-pills").children;
+      Array.from(pills).forEach((btn, i) => {
+        if (i === currentIndex) {
+          btn.className = "shrink-0 w-8 h-8 rounded-lg text-xs font-extrabold transition border border-amber-200 bg-amber-400 text-slate-950 scale-105";
+        } else {
+          btn.className = "shrink-0 w-8 h-8 rounded-lg text-xs font-bold transition border border-white/15 bg-white/10 hover:bg-white/25";
+        }
+      });
+    }
+
+    // ==================== NHẠC CHUÔNG WEB AUDIO API ====================
+    let audioCtx = null;
+    let musicInterval = null;
+    let musicOn = false;
+
+    function playBell(freq, duration = 0.7) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.05);
+    }
+
+    function toggleMusic() {
+      if (!musicOn) {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const notes = [659.25, 659.25, 659.25, 523.25, 783.99, 659.25, 587.33, 659.25, 880.0, 783.99];
+        let step = 0;
+        playBell(notes[0]);
+        musicInterval = setInterval(() => {
+          playBell(notes[step % notes.length]);
+          step++;
+        }, 580);
+        musicOn = true;
+        document.getElementById("music-icon").textContent = "🔊";
+        document.getElementById("music-label").textContent = "Tắt nhạc chuông";
+      } else {
+        clearInterval(musicInterval);
+        musicOn = false;
+        document.getElementById("music-icon").textContent = "🎵";
+        document.getElementById("music-label").textContent = "Bật nhạc chuông";
+      }
+    }
+
+    // ==================== TỰ ĐỘNG PHÁT ====================
+    function toggleAutoPlay() {
+      isAutoPlay = !isAutoPlay;
+      const icon = document.getElementById("autoplay-icon");
+      const label = document.getElementById("autoplay-label");
+      if (isAutoPlay) {
+        icon.textContent = "⏸️";
+        label.textContent = "Tự động: Bật";
+        autoPlayTimer = setInterval(() => {
+          if (currentIndex < SCENES.length - 1) {
+            goToScene(currentIndex + 1);
+          } else {
+            toggleAutoPlay();
+          }
+        }, 3800);
+      } else {
+        clearInterval(autoPlayTimer);
+        icon.textContent = "▶️";
+        label.textContent = "Tự động: Tắt";
+      }
+    }
+
+    // ==================== PHÁO GIẤY (CONFETTI) ====================
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function launchConfetti() {
+      resizeConfetti();
+      const palette = ["#ffd166", "#ff6b6b", "#72efdd", "#f4978e", "#a0c4ff", "#fff3b0"];
+      for (let i = 0; i < 140; i++) {
+        confettiPieces.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 240,
+          w: 7 + Math.random() * 8,
+          h: 5 + Math.random() * 6,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          vy: 2 + Math.random() * 3.5,
+          vx: (Math.random() - 0.5) * 2.5,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.16
+        });
+      }
+      if (!confettiAnimId) renderConfetti();
+    }
+
+    function renderConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      });
+      confettiPieces = confettiPieces.filter(p => p.y < confettiCanvas.height + 30);
+      if (confettiPieces.length > 0) {
+        confettiAnimId = requestAnimationFrame(renderConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    // ==================== SỰ KIỆN ====================
+    document.getElementById("btn-prev").addEventListener("click", () => goToScene(currentIndex - 1));
+    document.getElementById("btn-next").addEventListener("click", () => {
+      if (currentIndex < SCENES.length - 1) goToScene(currentIndex + 1);
+      else launchConfetti();
+    });
+    document.getElementById("btn-music").addEventListener("click", toggleMusic);
+    document.getElementById("btn-autoplay").addEventListener("click", toggleAutoPlay);
+    document.getElementById("btn-finale-confetti").addEventListener("click", launchConfetti);
+    document.getElementById("btn-replay").addEventListener("click", () => goToScene(0));
+    document.getElementById("btn-copy-wish").addEventListener("click", () => {
+      const wish = "Chúc mừng Giáng sinh & Sinh nhật Diễm thật ấm áp, rạng rỡ! Mong tuổi mới luôn có Ngọc Bích, Thanh Trúc, Bảo Anh, Băng và Trúc ở bên thương yêu.";
+      const temp = document.createElement("textarea");
+      temp.value = wish;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      document.getElementById("copy-feedback").textContent = "Đã sao chép lời chúc cho Diễm!";
+      setTimeout(() => { document.getElementById("copy-feedback").textContent = ""; }, 2400);
+    });
+
+    window.addEventListener("resize", resizeConfetti);
+    window.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") goToScene(currentIndex + 1);
+      if (e.key === "ArrowLeft") goToScene(currentIndex - 1);
+    });
+
+    initDecorations();
+    resizeConfetti();
+    goToScene(0);
+  </script>
+</body>
+</html>
